@@ -11,9 +11,33 @@ app.get("/", (_req, res) => {
   res.sendFile(import.meta.dirname + "/views/index.html");
 });
 
-// Do not change code above this line
+app.get("/api", (req, res) => {
+  const now = new Date();
+  res.json({
+    unix: now.getTime(),
+    utc: now.toUTCString(),
+  });
+});
 
-// Do not change code below this line
+app.get("/api/:date", (req, res) => {
+  const dateParam = req.params.date;
+  let date;
+
+  if (/^\d+$/.test(dateParam)) {
+    date = new Date(Number(dateParam));
+  } else {
+    date = new Date(dateParam);
+  }
+
+  if (date.toString() === "Invalid Date") {
+    return res.json({ error: "Invalid Date" });
+  }
+
+  res.json({
+    unix: date.getTime(),
+    utc: date.toUTCString(),
+  });
+});
 
 const PORT = 8000;
 const listener = app.listen(PORT, function () {
